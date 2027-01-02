@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="obsidianBg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#141414"/>
+      <stop offset="62%" stop-color="#090909"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <radialGradient id="goldAura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#f5c542" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#d4af37" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#050505" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldMain" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#fff3b0"/>
+      <stop offset="28%" stop-color="#f5c542"/>
+      <stop offset="68%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#9a771b"/>
+    </linearGradient>
+    <linearGradient id="goldLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff3b0"/>
+      <stop offset="45%" stop-color="#f5c542"/>
+      <stop offset="100%" stop-color="#d4af37"/>
+    </linearGradient>
+    <linearGradient id="goldShadow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4af37"/>
+      <stop offset="55%" stop-color="#9a771b"/>
+      <stop offset="100%" stop-color="#6b510f"/>
+    </linearGradient>
+    <linearGradient id="bezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5c542" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#d4af37" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f5c542" stop-opacity="0.65"/>
+    </linearGradient>
+    <radialGradient id="crimsonCore" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" fill="#050505"/>
+  <rect x="28" y="28" width="968" height="968" rx="224" fill="url(#obsidianBg)"/>
+  <circle cx="512" cy="512" r="420" fill="url(#goldAura)"/>
+  <rect x="44" y="44" width="936" height="936" rx="210" fill="none" stroke="url(#bezelGrad)" stroke-width="6"/>
+  <rect x="64" y="64" width="896" height="896" rx="192" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="2"/>
+  <circle cx="512" cy="512" r="338" fill="none" stroke="url(#goldMain)" stroke-opacity="0.52" stroke-width="5"/>
+  <circle cx="512" cy="512" r="286" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2.5" stroke-dasharray="10 14"/>
+  <circle cx="512" cy="512" r="228" fill="none" stroke="#d4af37" stroke-opacity="0.26" stroke-width="2"/>
+  <g stroke-linecap="round">
+    <line x1="512" y1="124" x2="512" y2="206" stroke="#dc2626" stroke-width="8"/>
+    <line x1="512" y1="136" x2="512" y2="196" stroke="#ffffff" stroke-width="2"/>
+    <line x1="512" y1="818" x2="512" y2="900" stroke="#d4af37" stroke-width="6"/>
+    <line x1="124" y1="512" x2="206" y2="512" stroke="#d4af37" stroke-width="6"/>
+    <line x1="818" y1="512" x2="900" y2="512" stroke="#d4af37" stroke-width="6"/>
+    <line x1="258" y1="258" x2="288" y2="288" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3"/>
+    <line x1="766" y1="258" x2="736" y2="288" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3"/>
+    <line x1="258" y1="766" x2="288" y2="736" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3"/>
+    <line x1="766" y1="766" x2="736" y2="736" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3"/>
+  </g>
+  <g>
+    <line x1="322" y1="514" x2="322" y2="740" stroke="#fff3b0" stroke-width="7" stroke-linecap="round"/>
+    <rect x="300" y="560" width="44" height="90" rx="8" fill="url(#goldLight)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
+    <line x1="418" y1="454" x2="418" y2="760" stroke="#fff3b0" stroke-width="7" stroke-linecap="round"/>
+    <rect x="396" y="500" width="44" height="170" rx="8" fill="url(#goldLight)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
+    <line x1="514" y1="494" x2="514" y2="740" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+    <rect x="492" y="540" width="44" height="110" rx="8" fill="#dc2626" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
+    <line x1="610" y1="374" x2="610" y2="780" stroke="#fff3b0" stroke-width="7" stroke-linecap="round"/>
+    <rect x="588" y="420" width="44" height="270" rx="8" fill="url(#goldLight)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
+    <line x1="706" y1="284" x2="706" y2="790" stroke="#fff3b0" stroke-width="7" stroke-linecap="round"/>
+    <rect x="684" y="330" width="44" height="380" rx="8" fill="url(#goldLight)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
+  </g>
+  <polyline points="290,520 418,440 514,482 610,350 742,246" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="768,222 752,290 700,238" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="NQ Quant">
+    <meta name="application-name" content="NQ Quant">
+    <meta name="theme-color" content="#050505">
+    <link rel="manifest" href="static/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="static/favicon.svg?v=1">
+    <link rel="apple-touch-icon" href="static/img/nq_logo.png?v=1">
+    <title>NASDAQ QUANT • ICT Terminal</title>
+    <meta name="robots" content="noindex">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Charting & Realtime -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+    
+
+    <link rel="stylesheet" href="static/css/style.css?v=202701020457">
+</head>
+<body data-ticker="FOREXCOM:NAS100">
+    <div class="app-shell">
+        <!-- COMPACT TOP BAR -->
+        <header class="top-nav">
+            <div class="top-nav-inner">
+                <!-- Brand -->
+                <div class="brand">
+                    <div class="brand-mark">
+                        <img src="static/img/nq_logo.svg?v=1" alt="Nasdaq Quant Logo" style="width:28px;height:28px;display:block;border-radius:6px;">
+                    </div>
+                    <div>
+                        <div class="brand-title">NASDAQ QUANT <span class="text-gold">• ICT</span></div>
+                        <div class="brand-sub">US100 Smart Money Terminal</div>
+                    </div>
+                </div>
+
+                <!-- Canlı fiyat -->
+                <div class="spot-ticker">
+                    <span class="badge badge-gold">US100</span>
+                    <div class="spot-price" id="header-price">----.--</div>
+                    <div class="spot-change" id="header-change">--</div>
+                    <div class="spot-hl" id="header-hl">
+                        <span>H: <strong id="header-high">--</strong></span>
+                        <span>L: <strong id="header-low">--</strong></span>
+                    </div>
+                </div>
+
+                <!-- Macro, Istanbul Clock & Active ICT Killzone -->
+                <div class="macro-pills">
+                    <div class="pill">
+                        <span class="pill-label">DXY</span>
+                        <span class="pill-val" id="header-dxy-val">--</span>
+                        <small class="font-mono text-muted" id="header-dxy-chg"></small>
+                    </div>
+                    <div class="pill">
+                        <span class="pill-label">US10Y</span>
+                        <span class="pill-val text-gold" id="header-us10y-val">--</span>
+                    </div>
+                    <div class="pill">
+                        <span class="pill-label">VIX</span>
+                        <span class="pill-val" id="header-vix-val">--</span>
+                        <small class="font-mono text-muted" id="header-vix-chg"></small>
+                    </div>
+                    <div class="pill">
+                        <i class="fa-regular fa-clock text-gold"></i>
+                        <span class="pill-val" id="turkey-clock">--:--:--</span>
+                        <span class="pill-label">TR</span>
+                    </div>
+                    <div class="pill" id="header-killzone-pill">
+                        <i class="fa-solid fa-crosshairs"></i>
+                        <span id="header-killzone">Killzone...</span>
+                    </div>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="header-actions">
+                    <div class="live-indicator" id="conn-status" title="Canlı Bağlantı Durumu">
+                        <span class="live-dot offline" id="conn-dot"></span>
+                        <span id="conn-label">Bağlanıyor</span>
+                    </div>
+                    <button class="btn btn-outline btn-sm" id="btn-open-telegram" type="button" style="display:none;" title="Telegram Bildirim Ayarları">
+                        <i class="fa-brands fa-telegram text-gold"></i>
+                        <span>Telegram</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 4-TAB NAVIGATION -->
+        <nav class="tabs-nav" aria-label="Ana Sekmeler">
+            <div class="tabs-inner">
+                <button class="tab-btn active" type="button" data-tab="tab-live">
+                    <i class="fa-solid fa-chart-area"></i>
+                    <span>Canlı Analiz &amp; ICT</span>
+                </button>
+                <button class="tab-btn" type="button" data-tab="tab-liquidity">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Likidite Haritası (BSL / SSL)</span>
+                </button>
+                <button class="tab-btn" type="button" data-tab="tab-backtest">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Backtest &amp; Strateji</span>
+                </button>
+                <button class="tab-btn" type="button" data-tab="tab-calendar">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>Ekonomik Takvim &amp; Haberler</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="main-content">
+
+            <!-- ===================================================== -->
+            <!-- TAB 1: CANLI ANALİZ & ICT (DEFAULT ACTIVE)            -->
+            <!-- ===================================================== -->
+            <section class="tab-panel active" id="tab-live">
+                <div class="stack">
+                    <!-- 1. Live TradingView Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-chart-area"></i>
+                                <span>FOREXCOM:NAS100 Canlı Grafik</span>
+                            </div>
+                            <span class="card-subtitle font-mono" id="chart-live-meta">TradingView • Europe/Istanbul</span>
+                        </div>
+                        <div class="chart-box">
+                            <div id="tradingview_chart" style="width:100%; height:100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Real Multi-Timeframe Strip (5M / 15M / 1H / 4H / 1D) -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-bars-staggered"></i>
+                                <span>Çoklu Zaman Dilimi (MTF) Trend Şeridi</span>
+                            </div>
+                            <div class="ict-header-meta">
+                                <span class="badge badge-white" id="mtf-overall-badge">TARANIYOR</span>
+                                <span class="card-subtitle font-mono" id="mtf-summary-meta">5M • 15M • 1H • 4H • 1D</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="mtf-grid" id="mtf-cards-container">
+                                <div class="empty-state">Çoklu zaman dilimi verisi yükleniyor...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. ANLIK İŞLEM PLANI (LIVE INSTANT TRADE PLAN) -->
+                    <div class="card live-plan-card" id="live-plan-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">
+                                    <i class="fa-solid fa-bolt"></i>
+                                    <span>ANLIK İŞLEM PLANI</span>
+                                </div>
+                                <div class="card-subtitle" id="lp-meta-subtitle">MTF Trend • Likidite &amp; Yapı • Makro • Haber Koruması</div>
+                            </div>
+                            <div class="ict-header-meta">
+                                <span class="badge badge-muted font-mono" id="lp-updated-at">Yükleniyor... • 10s oto</span>
+                                <button class="btn btn-outline btn-sm btn-icon" id="btn-refresh-live-plan" type="button" title="Anlık İşlem Planını Yenile" aria-label="Anlık İşlem Planını Yenile">
+                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- News Guard Warning Bar -->
+                            <div class="lp-news-guard hidden" id="lp-news-guard">
+                                <div class="lp-news-guard-left">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <div>
+                                        <div class="text-bold text-red">HABER KORUMASI AKTİF</div>
+                                        <div class="text-white" id="lp-news-guard-text">Yüksek etkili makro veri yaklaşıyor.</div>
+                                    </div>
+                                </div>
+                                <span class="badge badge-red font-mono" id="lp-news-guard-badge">YÜKSEK ETKİ</span>
+                            </div>
+
+                            <!-- Verdict Hero -->
+                            <div class="lp-hero">
+                                <div class="lp-verdict-main">
+                                    <div class="lp-action-badge action-wait" id="lp-action-badge">HESAPLANIYOR</div>
+                                    <div class="lp-verdict-copy">
+                                        <div class="lp-verdict-headline" id="lp-verdict-headline">Canlı Nasdaq planı oluşturuluyor...</div>
+                                        <div class="lp-verdict-sub font-mono" id="lp-verdict-sub">Killzone &amp; ATR verileri bekleniyor</div>
+                                    </div>
+                                </div>
+                                <div class="lp-hero-metrics">
+                                    <div class="lp-metric-pill">
+                                        <span class="lp-metric-label">Güven Skoru</span>
+                                        <span class="lp-metric-val" id="lp-confidence-score">--/100</span>
+                                        <div class="lp-score-track">
+                                            <div class="lp-score-fill" id="lp-confidence-bar"></div>
+                                        </div>
+                                    </div>
+                                    <div class="lp-metric-pill">
+                                        <span class="lp-metric-label">Kalite</span>
+                                        <span class="badge badge-white font-mono" id="lp-grade-badge">--</span>
+                                    </div>
+                                    <div class="lp-metric-pill">
+                                        <span class="lp-metric-label">Lot Önerisi</span>
+                                        <span class="lp-metric-val text-secondary" id="lp-lot-advice">--</span>
+                                    </div>
+                                    <div class="lp-metric-pill">
+                                        <span class="lp-metric-label">Anlık Fiyat</span>
+                                        <span class="lp-metric-val text-gold-bright" id="lp-spot-price">--</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Actionable Levels Grid -->
+                            <div class="lp-levels-grid">
+                                <div class="lp-level-cell level-entry">
+                                    <span class="lp-level-label">Giriş Bölgesi</span>
+                                    <span class="lp-level-val" id="lp-entry-zone">--</span>
+                                    <span class="lp-level-sub" id="lp-entry-ideal">İdeal: --</span>
+                                </div>
+                                <div class="lp-level-cell level-sl">
+                                    <span class="lp-level-label">Stop-Loss</span>
+                                    <span class="lp-level-val text-red" id="lp-stop-loss">--</span>
+                                    <span class="lp-level-sub text-red" id="lp-risk-dollars">Risk: --</span>
+                                </div>
+                                <div class="lp-level-cell level-be">
+                                    <span class="lp-level-label">Başa Baş (BE)</span>
+                                    <span class="lp-level-val text-white" id="lp-be-trigger">--</span>
+                                    <span class="lp-level-sub" id="lp-be-distance">Tetik: --</span>
+                                </div>
+                                <div class="lp-level-cell level-tp">
+                                    <span class="lp-level-label">TP1 Hedef</span>
+                                    <span class="lp-level-val text-gold" id="lp-tp1">--</span>
+                                    <span class="lp-level-sub text-gold" id="lp-tp1-dist">Mesafe: --</span>
+                                </div>
+                                <div class="lp-level-cell level-tp">
+                                    <span class="lp-level-label">TP2 Hedef</span>
+                                    <span class="lp-level-val text-gold-bright" id="lp-tp2">--</span>
+                                    <span class="lp-level-sub text-gold" id="lp-tp2-dist">Mesafe: --</span>
+                                </div>
+                                <div class="lp-level-cell level-tp">
+                                    <span class="lp-level-label">Risk / Ödül (R:R)</span>
+                                    <span class="lp-level-val text-gold-bright" id="lp-rr-ratio">--</span>
+                                    <span class="lp-level-sub" id="lp-rr-sub">ATR Uyarlı</span>
+                                </div>
+                            </div>
+
+                            <div class="card-subtitle" id="lp-track-note" style="margin:12px 0;"></div>
+
+                            <!-- Bottom 2-Column Split: 4 Confluence Factor Bars & Turkish Rationale -->
+                            <div class="lp-bottom-grid">
+                                <div class="lp-sub-panel">
+                                    <div class="ict-panel-title">
+                                        <span><i class="fa-solid fa-sliders"></i> 4-Faktör Confluence Analizi</span>
+                                        <span class="badge badge-muted font-mono">100 Puan</span>
+                                    </div>
+                                    <div class="lp-factor-list" id="lp-factors-list">
+                                        <div class="empty-state">Confluence faktörleri hesaplanıyor...</div>
+                                    </div>
+                                </div>
+
+                                <div class="lp-sub-panel">
+                                    <div class="ict-panel-title">
+                                        <span><i class="fa-solid fa-list-check"></i> İşlem Gerekçesi &amp; Geçersizlik</span>
+                                        <span class="badge badge-muted" id="lp-direction-badge">NÖTR</span>
+                                    </div>
+                                    <ul class="lp-reasons-list" id="lp-reasons-list">
+                                        <li><i class="fa-solid fa-angle-right"></i><span>Canlı piyasa verileri analiz ediliyor...</span></li>
+                                    </ul>
+                                    <div class="lp-invalidation" id="lp-invalidation-box">
+                                        <strong>Geçersizlik:</strong> Veri bekleniyor...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. ICT Smart Money Radar (Clean 2-Column Market Context) -->
+                    <div class="card card-gold">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">
+                                    <i class="fa-solid fa-chess-king"></i>
+                                    <span>ICT Smart Money Radarı</span>
+                                </div>
+                                <div class="card-subtitle">Killzone • PO3 • Dealing Range &amp; OTE • Sweep / MSS • 15M FVG &amp; Order Block</div>
+                            </div>
+                            <div class="ict-header-meta">
+                                <span class="badge badge-white" id="ict-killzone-badge">KILLZONE</span>
+                                <span class="badge badge-muted" id="ict-po3-badge">PO3: --</span>
+                                <span class="badge badge-white" id="ict-bias-badge">BIAS: --</span>
+                                <span class="badge badge-gold font-mono" id="ict-score-val">--/100</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid-2">
+                                <!-- Panel A: Dealing Range, OTE & Market Structure -->
+                                <div class="ict-panel">
+                                    <div class="ict-panel-title">
+                                        <span><i class="fa-solid fa-ruler-horizontal"></i> Dealing Range &amp; OTE</span>
+                                        <span class="badge badge-white font-mono" id="ict-zone-label">--</span>
+                                    </div>
+
+                                    <div class="dr-wrap">
+                                        <div class="dr-labels">
+                                            <span class="text-gold">Discount: <strong id="ict-range-low">--</strong></span>
+                                            <span class="text-white">EQ: <strong id="ict-eq-val">--</strong></span>
+                                            <span class="text-red">Premium: <strong id="ict-range-high">--</strong></span>
+                                        </div>
+                                        <div class="dr-bar">
+                                            <div class="dr-eq-tick" title="Equilibrium %50"></div>
+                                            <div class="dr-marker" id="ict-price-marker" style="left:50%;"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="ote-grid">
+                                        <div class="ote-box">
+                                            <div class="ote-label text-gold">Bull OTE (0.62–0.79)</div>
+                                            <div class="text-white text-bold" id="ict-ote-bull">--</div>
+                                        </div>
+                                        <div class="ote-box">
+                                            <div class="ote-label text-red">Bear OTE (0.62–0.79)</div>
+                                            <div class="text-white text-bold" id="ict-ote-bear">--</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="kv-list">
+                                        <div class="kv-row">
+                                            <span class="kv-key">Son Likidite Sweep</span>
+                                            <span class="kv-val text-gold" id="ict-sweep-val">--</span>
+                                        </div>
+                                        <div class="kv-row">
+                                            <span class="kv-key">Yapı Kırılımı (MSS)</span>
+                                            <span class="kv-val" id="ict-mss-val">--</span>
+                                        </div>
+                                        <div class="kv-row">
+                                            <span class="kv-key">ICT 2022 Modeli</span>
+                                            <span class="kv-val" id="ict-model-val">NONE</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-subtitle" id="ict-kz-advice"></div>
+                                </div>
+
+                                <!-- Panel B: Active 15M FVG & Order Blocks -->
+                                <div class="ict-panel">
+                                    <div class="ict-panel-title">
+                                        <span><i class="fa-solid fa-layer-group"></i> Aktif 15M FVG &amp; Order Block</span>
+                                        <span class="badge badge-muted">PD Arrays</span>
+                                    </div>
+                                    <div class="pd-list" id="ict-pd-arrays-list">
+                                        <div class="empty-state">15M FVG ve Order Block seviyeleri taranıyor...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. ABD Açılış Kutusu & Active Signal -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-compass"></i>
+                                <span>ABD Açılış Kutusu &amp; Günün Sinyali</span>
+                            </div>
+                            <div class="ict-header-meta">
+                                <span class="badge badge-muted" id="session-sync-badge">ABD AÇILIŞI</span>
+                                <span class="badge badge-white" id="session-macro-wind">Makro Dengeli</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="session-grid">
+                                <!-- Left: Real Session Levels -->
+                                <div class="kpi-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+                                    <div class="kpi-box">
+                                        <div class="kpi-label" id="lbl-open">ABD Açılışı</div>
+                                        <div class="kpi-value" id="val-open-price">--</div>
+                                    </div>
+                                    <div class="kpi-box accent-gold">
+                                        <div class="kpi-label">Kutu Tepesi</div>
+                                        <div class="kpi-value text-gold" id="val-high-price">--</div>
+                                    </div>
+                                    <div class="kpi-box accent-red">
+                                        <div class="kpi-label">Kutu Dibi</div>
+                                        <div class="kpi-value text-red" id="val-low-price">--</div>
+                                    </div>
+                                    <div class="kpi-box">
+                                        <div class="kpi-label">Kutu Genişliği</div>
+                                        <div class="kpi-value" id="val-range-value">--</div>
+                                        <div class="kpi-sub" id="badge-range-cat">Bekleniyor</div>
+                                    </div>
+                                </div>
+
+                                <!-- Right: Active Signal Summary -->
+                                <div class="signal-box" id="signal-box">
+                                    <div class="flex-between">
+                                        <div>
+                                            <div class="signal-title text-white" id="signal-direction">Sinyal Bekleniyor</div>
+                                            <div class="card-subtitle" id="signal-type-pill">ABD açılışı bekleniyor</div>
+                                        </div>
+                                        <span class="badge badge-muted font-mono" id="signal-time-badge">--</span>
+                                    </div>
+                                    <div class="plan-grid">
+                                        <div class="plan-cell">
+                                            <span class="plan-cell-label">Giriş</span>
+                                            <span class="plan-cell-val" id="val-sig-entry">--</span>
+                                        </div>
+                                        <div class="plan-cell">
+                                            <span class="plan-cell-label">Take Profit</span>
+                                            <span class="plan-cell-val text-gold" id="val-sig-tp">--</span>
+                                        </div>
+                                        <div class="plan-cell">
+                                            <span class="plan-cell-label">Stop Loss</span>
+                                            <span class="plan-cell-val text-red" id="val-sig-sl">--</span>
+                                        </div>
+                                        <div class="plan-cell">
+                                            <span class="plan-cell-label">Başa Baş (BE)</span>
+                                            <span class="plan-cell-val text-secondary" id="val-sig-be">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-subtitle" id="signal-desc-box">
+                                        Canlı piyasa verileri senkronize ediliyor.
+                                    </div>
+                                    <div class="card-subtitle" id="signal-track-note" style="margin-top:10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 2: LİKİDİTE HARİTASI (BSL / SSL)                  -->
+            <!-- ===================================================== -->
+            <section class="tab-panel" id="tab-liquidity">
+                <div class="stack">
+                    <!-- Totals KPI Strip -->
+                    <div class="kpi-grid">
+                        <div class="kpi-box accent-red">
+                            <div class="kpi-label">Fiyatın Üstünde Gerçekleşen Hacim</div>
+                            <div class="kpi-value text-red" id="liq-total-bsl">--</div>
+                            <div class="kpi-sub" id="liq-closest-bsl">En yakın BSL: --</div>
+                        </div>
+                        <div class="kpi-box accent-gold">
+                            <div class="kpi-label">Fiyatın Altında Gerçekleşen Hacim</div>
+                            <div class="kpi-value text-gold" id="liq-total-ssl">--</div>
+                            <div class="kpi-sub" id="liq-closest-ssl">En yakın SSL: --</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-label">Anlık Fiyat</div>
+                            <div class="kpi-value" id="liq-spot-price">--</div>
+                            <div class="kpi-sub" id="liq-updated-at">Güncelleniyor...</div>
+                        </div>
+                    </div>
+
+                    <!-- Magnetic Bias Banner -->
+                    <div class="liq-banner" id="liq-magnetic-banner">
+                        <i class="fa-solid fa-magnet text-gold" style="font-size:18px; flex-shrink:0;"></i>
+                        <div style="flex:1;">
+                            <div class="text-bold text-white" id="liq-magnetic-bias">HACİM TARANIYOR</div>
+                            <div class="text-secondary" id="liq-magnetic-desc">Son 5 günün hacmi fiyat kademelerine dağıtılıyor...</div>
+                        </div>
+                        <span class="badge badge-muted" id="liq-live-badge">CANLI</span>
+                    </div>
+
+                    <!-- 2-Column Depth Bars & Structural Pools -->
+                    <div class="liq-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-bars"></i>
+                                    <span>Fiyat Kademesine Göre Hacim (5 Gün)</span>
+                                </div>
+                                <span class="card-subtitle font-mono">Üst (Kırmızı) / Alt (Altın)</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="liq-bars" id="liquidity-bars-container">
+                                    <div class="empty-state">Derinlik haritası yükleniyor...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i class="fa-solid fa-bullseye text-red"></i>
+                                    <span>Yapısal Likidite Havuzları</span>
+                                </div>
+                                <span class="card-subtitle">Önceki gün • Gece • Kutu • 48S • EQH/EQL</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="liq-pools" id="liquidity-pools-list">
+                                    <div class="empty-state">Yapısal havuzlar listeleniyor...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 3: BACKTEST & STRATEJİ KARŞILAŞTIRMA              -->
+            <!-- ===================================================== -->
+            <section class="tab-panel" id="tab-backtest">
+                <div class="stack">
+                    <!-- Controls Bar -->
+                    <div class="controls-bar">
+                        <div class="control-group">
+                            <label class="form-label" for="backtest-days-select">Dönem</label>
+                            <select class="form-select" id="backtest-days-select">
+                                <option value="30">Son 30 Gün (5 dk)</option>
+                                <option value="60">Son 60 Gün (5 dk)</option>
+                                <option value="730" selected>Son 2 Yıl (saatlik)</option>
+                            </select>
+
+                            <label class="form-label" for="backtest-strategy-select">Strateji</label>
+                            <select class="form-select" id="backtest-strategy-select">
+                                <option value="">Stratejiler yükleniyor...</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <button class="btn btn-gold" id="btn-run-backtest" type="button">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Çalıştır</span>
+                            </button>
+                            <button class="btn btn-outline" id="btn-compare-strategies" type="button">
+                                <i class="fa-solid fa-ranking-star text-gold"></i>
+                                <span>3 Stratejiyi Karşılaştır</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-subtitle" id="backtest-meta-text">
+                        Strateji seçip çalıştırın veya 3 stratejiyi aynı veri üzerinde karşılaştırın.
+                    </div>
+
+                    <!-- Dürüst sonuç -->
+                    <div class="liq-banner" id="bt-verdict-banner">
+                        <i class="fa-solid fa-scale-balanced text-gold" style="font-size:18px; flex-shrink:0;"></i>
+                        <div style="flex:1;">
+                            <div class="text-bold text-white" id="bt-verdict">SONUÇ BEKLENİYOR</div>
+                            <div class="text-secondary" id="bt-verdict-desc">Backtest çalıştırıldığında ortalama kâr ve güven aralığı burada görünür.</div>
+                        </div>
+                    </div>
+
+                    <!-- Strategy Comparison Leaderboard -->
+                    <div class="card card-gold hidden" id="strategy-comparison-container">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-trophy"></i>
+                                <span>3 Strateji Karşılaştırması</span>
+                            </div>
+                            <button class="btn btn-ghost btn-sm" id="btn-close-comparison" type="button">
+                                <i class="fa-solid fa-xmark"></i> Kapat
+                            </button>
+                        </div>
+                        <div class="table-wrap" style="border:none; border-radius:0;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sıra</th>
+                                        <th>Strateji</th>
+                                        <th>Kazanma</th>
+                                        <th>Net (puan)</th>
+                                        <th>Kâr Faktörü</th>
+                                        <th>W / L / BE</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comparison-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- KPI Summary -->
+                    <div class="kpi-grid">
+                        <div class="kpi-box">
+                            <div class="kpi-label">Toplam İşlem</div>
+                            <div class="kpi-value" id="bt-total-trades">--</div>
+                        </div>
+                        <div class="kpi-box accent-gold">
+                            <div class="kpi-label">Kazanma Oranı</div>
+                            <div class="kpi-value text-gold" id="bt-win-rate">--%</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-label">Kazanç / Kayıp / BE</div>
+                            <div class="kpi-value" id="bt-win-loss">- / - / -</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-label">Net Puan</div>
+                            <div class="kpi-value text-gold" id="bt-total-pnl">--</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-label">Kâr Faktörü (PF)</div>
+                            <div class="kpi-value" id="bt-profit-factor">--</div>
+                        </div>
+                    </div>
+
+                    <!-- Honest Single-Line Strategy Equity Curve -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                                <span>Kümülatif Sonuç (puan, masraf düşülmüş)</span>
+                            </div>
+                            <span class="badge badge-gold font-mono" id="equity-strategy-badge">--</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-canvas-wrap">
+                                <canvas id="backtest-equity-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trade History Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i class="fa-solid fa-table-list"></i>
+                                <span>İşlem Geçmişi</span>
+                            </div>
+                            <span class="card-subtitle">Gün içi mum grafiği için "Grafikte Gör" butonunu kullanın</span>
+                        </div>
+                        <div class="table-wrap" style="border:none; border-radius:0;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Açılış / Kutu</th>
+                                        <th>Giriş</th>
+                                        <th>Yön</th>
+                                        <th>Sonuç</th>
+                                        <th>Çıkış</th>
+                                        <th>Net Puan</th>
+                                        <th>Grafik</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="backtest-table-body">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted">Backtest sonuçları bekleniyor...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- TAB 4: EKONOMİK TAKVİM & HABERLER                     -->
+            <!-- ===================================================== -->
+            <section class="tab-panel" id="tab-calendar">
+                <div class="cal-news-grid">
+                    <!-- Economic Calendar -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">
+                                    <i class="fa-solid fa-calendar-day text-red"></i>
+                                    <span>ABD Ekonomik Takvim (USD)</span>
+                                </div>
+                                <div class="card-subtitle" id="calendar-source-meta">Yüksek ve orta etkili makro veriler</div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="btn-refresh-calendar" type="button">
+                                <i class="fa-solid fa-arrows-rotate"></i> Yenile
+                            </button>
+                        </div>
+                        <div class="card-body hidden" id="calendar-status-wrap">
+                            <div class="status-msg" id="calendar-status-msg"></div>
+                        </div>
+                        <div class="table-wrap" style="border:none; border-radius:0;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tarih / Saat</th>
+                                        <th>Etki</th>
+                                        <th>Veri</th>
+                                        <th>Beklenti</th>
+                                        <th>Önceki</th>
+                                        <th>Durum</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="calendar-table-body">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Ekonomik takvim yükleniyor...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Haberler -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-title">
+                                    <i class="fa-solid fa-newspaper"></i>
+                                    <span>Canlı Nasdaq &amp; Fed Haberleri</span>
+                                </div>
+                                <div class="card-subtitle" id="news-source-meta">Teknoloji hisseleri, Fed ve küresel piyasa akışı</div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="btn-refresh-news" type="button">
+                                <i class="fa-solid fa-arrows-rotate"></i> Yenile
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="status-msg hidden mb-sm" id="news-status-msg"></div>
+                            <div class="news-list" id="news-feed-list">
+                                <div class="empty-state">Haber akışı yükleniyor...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- MODAL 1: INTRADAY TRADE CHART (LIGHTWEIGHT CHARTS)    -->
+    <!-- ===================================================== -->
+    <div class="modal-overlay" id="trade-chart-modal" role="dialog" aria-modal="true" aria-labelledby="modal-trade-title">
+        <div class="modal-box modal-lg">
+            <div class="modal-header">
+                <div class="flex flex-center gap-sm flex-wrap">
+                    <h3 class="modal-title" id="modal-trade-title">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>İşlem Grafiği</span>
+                    </h3>
+                    <span class="badge badge-white" id="modal-trade-badge">--</span>
+                </div>
+                <button class="modal-close" id="btn-close-modal" type="button" aria-label="Kapat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="kpi-grid">
+                    <div class="kpi-box">
+                        <div class="kpi-label">ABD Açılışı</div>
+                        <div class="font-mono text-white text-bold" id="m-val-open">--</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-label">Açılış Kutusu</div>
+                        <div class="font-mono text-secondary text-bold" id="m-val-range">--</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-label">Giriş</div>
+                        <div class="font-mono text-white text-bold" id="m-val-entry">--</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-label">Çıkış</div>
+                        <div class="font-mono text-secondary text-bold" id="m-val-exit">--</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-label">Net Puan</div>
+                        <div class="font-mono text-gold text-bold" id="m-val-pnl">--</div>
+                    </div>
+                </div>
+
+                <!-- OHLC Hover Strip -->
+                <div class="flex-between flex-wrap gap-sm font-mono card-subtitle">
+                    <span>Saat: <strong class="text-white" id="hover-time">--</strong></span>
+                    <span>O: <strong class="text-white" id="hover-open">--</strong></span>
+                    <span>H: <strong class="text-gold" id="hover-high">--</strong></span>
+                    <span>L: <strong class="text-red" id="hover-low">--</strong></span>
+                    <span>C: <strong class="text-white" id="hover-close">--</strong></span>
+                    <span>OBV: <strong class="text-gold" id="hover-obv">--</strong></span>
+                </div>
+
+                <!-- Candlestick & OBV Containers -->
+                <div class="trade-chart-container" id="modal-lw-chart-container" style="height:290px;"></div>
+                <div class="trade-chart-container" id="modal-lw-obv-container" style="height:135px;"></div>
+
+                <!-- Clean Entry & Exit Details -->
+                <div class="grid-2" id="m-val-reason"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- MODAL 2: COMPACT TELEGRAM SETTINGS                    -->
+    <!-- ===================================================== -->
+    <div class="modal-overlay" id="telegram-modal" role="dialog" aria-modal="true" aria-labelledby="tg-modal-title">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="flex flex-center gap-sm">
+                    <h3 class="modal-title" id="tg-modal-title">
+                        <i class="fa-brands fa-telegram"></i> Telegram Bildirim Ayarları
+                    </h3>
+                    <span class="badge badge-muted" id="telegram-badge-status">KAPALI</span>
+                </div>
+                <button class="modal-close" id="btn-close-tg-modal" type="button" aria-label="Kapat">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="tg-config-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="tg-bot-token">Bot Token</label>
+                        <input class="form-control font-mono" id="tg-bot-token" type="text" placeholder="123456:ABC-DEF..." autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="tg-chat-id">Chat ID</label>
+                        <div class="flex gap-sm">
+                            <input class="form-control font-mono" id="tg-chat-id" type="text" placeholder="Chat ID" style="flex:1;">
+                            <button class="btn btn-outline btn-sm" id="btn-auto-chat-id" type="button">
+                                <i class="fa-solid fa-wand-magic-sparkles text-gold"></i> Otomatik Bul
+                            </button>
+                        </div>
+                    </div>
+                    <label class="flex flex-center gap-sm" style="justify-content:flex-start; cursor:pointer;">
+                        <input id="tg-enabled" type="checkbox">
+                        <span class="text-secondary">Canlı sinyal bildirimlerini Telegram'a gönder</span>
+                    </label>
+                    <div class="status-msg hidden" id="tg-status-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline btn-sm" id="btn-test-tg" type="button">
+                        <i class="fa-solid fa-paper-plane"></i> Test Mesajı
+                    </button>
+                    <button class="btn btn-gold btn-sm" type="submit">
+                        <i class="fa-solid fa-check"></i> Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="static/js/site.js?v=202701020457"></script>
+    <script src="static/js/dashboard.js?v=202701020457"></script>
+</body>
+</html>

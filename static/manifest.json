@@ -1,0 +1,24 @@
+{
+  "name": "Nasdaq Quant Radar",
+  "short_name": "NQ Quant",
+  "description": "Nasdaq 100 (US100) canlı analiz terminali",
+  "start_url": "../",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "favicon.svg?v=1",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "img/nq_logo.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
